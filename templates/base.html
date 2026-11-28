@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}FINDECIDE{% endblock %}</title>
+<script>try{if(localStorage.getItem("fd.side")==="collapsed")document.documentElement.dataset.side="collapsed"}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body data-bg="{{ bg }}"{% if slug is defined %} data-slug="{{ slug }}"{% endif %}>
+{% set IC = {
+ "dashboard": '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
+ "purchase": '<path d="M6 7h12l1 13H5z"/><path d="M9 7a3 3 0 0 1 6 0"/>',
+ "loans": '<path d="M3 10 12 4l9 6"/><path d="M5 10v8M10 10v8M14 10v8M19 10v8M3 20h18"/>',
+ "scam": '<path d="M12 3 20 6v6c0 4.5-3.4 7.7-8 9-4.6-1.3-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+ "goals": '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>'} %}
+<canvas id="bg" aria-hidden="true"></canvas><canvas id="fx" aria-hidden="true"></canvas>
+<header class="topbar"><button id="menu" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="side"><span></span><span></span><span></span></button><a class="brand-m" href="{{ url_for('index') }}">FINDECIDE</a></header>
+<div id="scrim" class="scrim"></div>
+<aside id="side" class="side" aria-label="Main navigation">
+  <a class="brand" href="{{ url_for('index') }}"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="1" width="24" height="24" rx="3" fill="none" stroke-width="1.6"/><polyline points="5,18 10,12 14,15 21,7" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>FINDECIDE</span></a>
+  <nav class="side-links"><div id="ind" class="ind"></div>
+    <a href="{{ url_for('dashboard') }}" title="Dashboard"{% if request.endpoint == 'dashboard' %} class="on" aria-current="page"{% endif %}><svg viewBox="0 0 24 24" aria-hidden="true">{{ IC['dashboard']|safe }}</svg><span class="lab">Dashboard</span></a>
+    {% for s, m in MODULES.items() %}<a href="{{ url_for('module', slug=s) }}" title="{{ m.title }}"{% if slug is defined and slug == s %} class="on" aria-current="page"{% endif %}><svg viewBox="0 0 24 24" aria-hidden="true">{{ IC[s]|safe }}</svg><span class="lab">{{ m.title }}</span></a>{% endfor %}
+  </nav>
+  <div class="side-foot"><button id="side-toggle" type="button" aria-label="Collapse or expand the sidebar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span class="lab">Collapse</span></button></div>
+</aside>
+<div class="col">
+<div class="tape" aria-hidden="true"><div class="tape-in">
+{% set items = [("SAVINGS","u","▲"),("EMI","d","▼"),("INFLATION","f","●"),("INVESTMENTS","u","▲"),("DEBT","d","▼"),("BUDGET","f","●"),("EMERGENCY FUND","u","▲"),("INTEREST","f","●"),("CREDIT SCORE","u","▲"),("SIP","u","▲"),("SCAMS","d","▼"),("GOALS","u","▲")] %}
+{% for _ in range(2) %}{% for n, c, a in items %}<span class="{{ c }}">{{ n }}<b>{{ a }}</b></span>{% endfor %}{% endfor %}
+</div></div>
+<main>{% block content %}{% endblock %}</main>
+<footer><p>FINDECIDE is an educational prototype. Results are simulated estimates and should not be considered professional financial advice.</p></footer>
+</div>
+<button id="chat-fab" class="chat-fab" type="button" aria-label="Open AI assistant" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M9 10h.01M12 10h.01M15 10h.01"/></svg><i class="pulse"></i></button>
+<section id="chat" class="chat" aria-label="AI assistant">
+  <header class="chat-h"><span class="chat-ai">AI</span><div><b>FINDECIDE Assistant</b><small>AI assistant · explains the tools</small></div>
+    <button id="chat-min" type="button" aria-label="Minimize chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button>
+    <button id="chat-x" type="button" aria-label="Close chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+  <div class="chat-body"><div class="chat-in">
+    <div id="chat-log" class="chat-log" role="log" aria-live="polite"></div>
+    <div id="chat-chips" class="chat-chips"></div>
+    <form id="chat-form" class="chat-f" autocomplete="off"><input id="chat-input" maxlength="500" placeholder="Ask about a tool or a topic" aria-label="Your message"><button class="chat-send" type="submit" aria-label="Send message"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12 20 4l-6 16-3-7z"/></svg></button></form>
+  </div></div>
+</section>
+<script id="fd-data" type="application/json">{{ FD_DATA|tojson }}</script>
+<script src="{{ url_for('static', filename='js/bg.js') }}"></script>
+<script src="{{ url_for('static', filename='js/fx.js') }}"></script>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | FINDECIDE{% endblock %}
+{% block content %}
+<section class="split">
+  <div class="hero-t"><h1 class="r1"><span id="greet">Welcome</span>, where to next?</h1><p class="r2">Pick a tool. Each one runs on the numbers you enter.</p></div>
+  <div class="r3">{% include 'art/hero.svg' %}</div>
+</section>
+<section class="ov stg">
+  <div class="ov-c" style="--i:0"><small>Tools available</small><b data-count="{{ MODULES|length }}">0</b><span>Purchase, loan, scam and goal</span></div>
+  <div class="ov-c" style="--i:1"><small>Calculations on this device</small><b id="ov-total" data-count="0">0</b><span>Counted from your own use</span></div>
+  <div class="ov-c" style="--i:2"><small>Last tool used</small><b id="ov-last" class="sm">None yet</b><span>Your most recent result</span></div>
+  <div class="ov-c" style="--i:3"><small>Latest result</small><b id="ov-label" class="sm">No result yet</b><span>The label that tool gave</span></div>
+</section>
+<section class="tiles art-tiles stg">
+  {% for s, m in MODULES.items() %}<a class="tile" style="--i:{{ loop.index0 }}" href="{{ url_for('module', slug=s) }}">{% include 'art/' ~ s ~ '.svg' %}<h3>{{ m.title }}</h3><p>{{ m.line }}</p></a>{% endfor %}
+</section>
+<section class="use stg">
+  <div class="panel-s" style="--i:0"><h3>Your usage</h3><div id="usage">{% for s, m in MODULES.items() %}<div class="bar-row" data-s="{{ s }}"><span>{{ m.title }}</span><div class="trk"><i></i></div><b>0</b></div>{% endfor %}</div></div>
+  <div class="panel-s" style="--i:1"><div class="ph-row"><h3>Recent activity</h3><button id="clear-act" class="clear" type="button">Clear</button></div><ul id="recent" class="act"></ul></div>
+</section>
+<section class="banner rv"><div>{% include 'art/market.svg' %}</div><div class="banner-t"><h2>Every rupee deserves a plan.</h2><p>Track, compare and plan with real formulas.</p></div></section>
+<section class="info basics">
+  <div><h2>Financial basics</h2><div class="info-art">{% include 'art/analysis.svg' %}</div></div>
+  <div class="acc" data-acc data-single>
+    {% for t, d in GLOSSARY %}<div class="acc-item{% if loop.first %} open sel{% endif %}"><button class="acc-h" type="button" aria-expanded="{{ 'true' if loop.first else 'false' }}"><span>{{ t }}</span><i class="chev"></i></button>
+      <div class="acc-b"><div class="acc-in"><ul class="sub"><li style="--i:0">{{ d }}</li></ul></div></div></div>{% endfor %}
+  </div>
+</section>
+{% endblock %}

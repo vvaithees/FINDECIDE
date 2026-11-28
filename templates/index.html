@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="split big">
+  <div class="hero-t">
+    <h1 class="r1">Make Smarter Financial Decisions.</h1>
+    <p class="r2">Understand your financial choices before you make them. Evaluate purchases, analyse loan burdens, identify suspicious messages and plan your financial future.</p>
+    <div class="r3"><a class="btn" href="{{ url_for('dashboard') }}">Explore FINDECIDE</a> <a class="btn ghost" href="#how">Discover How It Works</a></div>
+  </div>
+  <div class="r3">{% include 'art/hero.svg' %}</div>
+</section>
+<section class="tiles art-tiles stg">
+  {% for s, m in MODULES.items() %}<a class="tile" style="--i:{{ loop.index0 }}" href="{{ url_for('module', slug=s) }}">{% include 'art/' ~ s ~ '.svg' %}<h3>{{ m.title }}</h3><p>{{ m.line }}</p></a>{% endfor %}
+</section>
+<section class="strip rv">
+  <p><b>Real formulas.</b> Every number comes from a standard EMI, inflation or savings calculation.</p>
+  <p><b>Private.</b> Nothing you type is stored.</p>
+  <p><b>Educational.</b> Results are simulated estimates, not professional advice.</p>
+</section>
+<section class="banner rv"><div>{% include 'art/market.svg' %}</div><div class="banner-t"><h2>Markets move. Your plan shouldn't panic.</h2><p>Charts, loans, goals and scams, all in one calm place.</p></div></section>
+<section id="how" class="how">
+  <h2 class="rv">How It Works</h2>
+  <ol>
+    <li class="rv"><b>Input</b><span>Enter your own numbers.</span></li>
+    <li class="rv"><b>Analyse</b><span>Real formulas run instantly.</span></li>
+    <li class="rv"><b>Understand</b><span>See what the result means.</span></li>
+    <li class="rv"><b>Decide</b><span>Choose with clear eyes.</span></li>
+  </ol>
+</section>
+{% endblock %}

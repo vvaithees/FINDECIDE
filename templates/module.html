@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}{{ m.title }} | FINDECIDE{% endblock %}
+{% block content %}
+<section class="split">
+  <div class="hero-t"><h1 class="r1">{{ m.title }}</h1><p class="r2">{{ m.line }}</p></div>
+  <div class="r3">{% include 'art/' ~ slug ~ '.svg' %}</div>
+</section>
+<section class="work">
+  <form data-api="{{ url_for('api', slug=slug) }}" novalidate class="r3">
+    {% for f in m.fields %}
+    <label>{{ f[1] }}
+      {% if f[3] == 'area' %}<textarea name="{{ f[0] }}" rows="9" maxlength="5000" placeholder="{{ f[2] }}"></textarea>
+      {% else %}<input name="{{ f[0] }}" {% if f[3] == 'text' %}type="text"{% else %}type="number" step="any" min="0"{% endif %} placeholder="{{ f[2] }}">{% endif %}
+      <small class="err" data-err="{{ f[0] }}"></small>
+    </label>
+    {% endfor %}
+    <div class="row"><button class="btn" type="submit">Calculate</button><button class="btn ghost" type="reset">Reset</button></div>
+  </form>
+  <div id="out" aria-live="polite"><div class="ph">{% include 'art/ph-' ~ slug ~ '.svg' %}<p>Fill in the form and press Calculate. Your result, meter and explanation appear here.</p></div></div>
+</section>
+<section class="info two">
+  <div class="acc" data-acc>
+    <div class="acc-item open sel"><button class="acc-h" type="button" aria-expanded="true"><span>How it is calculated</span><i class="chev"></i></button>
+      <div class="acc-b"><div class="acc-in"><ol class="sub">{% for t in m.how %}<li style="--i:{{ loop.index0 }}">{{ t }}</li>{% endfor %}</ol></div></div></div>
+    <div class="acc-item"><button class="acc-h" type="button" aria-expanded="false"><span>Good to know</span><i class="chev"></i></button>
+      <div class="acc-b"><div class="acc-in"><ul class="sub">{% for t in m.tips %}<li style="--i:{{ loop.index0 }}">{{ t }}</li>{% endfor %}</ul></div></div></div>
+  </div>
+  <div class="info-art">{% include 'art/analysis.svg' %}</div>
+</section>
+{% endblock %}
